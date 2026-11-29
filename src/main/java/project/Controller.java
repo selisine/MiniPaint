@@ -318,6 +318,25 @@ public class Controller {
 			//Set up the new Shape
 			Shape newShape = null;
 
+			if (mode.equals("circle")){
+
+				Ellipse ellipse = new Ellipse(mouseX, mouseY, 0, 0);
+				ellipse.setFill(selectedColor);
+				pane.getChildren().add(ellipse);
+    			newShape = ellipse;
+			}
+
+			if (mode.equals("text")){
+
+				Text text = new Text();
+				text.setFill(selectedColor);
+				pane.getChildren().add(text);
+				newShape = text;
+
+			}
+			
+			
+
 			//Make the correct kind of shape based on the mode
 			//TODO
 			if (mode.equals("line")){
