@@ -252,17 +252,22 @@ public class Controller {
 			 * Flicker the selectedNode
 			 * Flicker duration is 1 second and repeats indefinitely until turned off
 			 */
-			//TODO
-			
+			FadeTransition fadeTransition = new FadeTransition(Duration.millis(1000), selectedNode);
+
+			fadeTransition.setCycleCount(-1);
+			fadeTransition.play();
+		
+		}
 			
 			/*
 			 * Initialize the currentTransition to the selectedNode
 			 * Animation duration is 1 second
 			 */
-			//TODO
+
+			//TODO Isaiah 
 			
 			//No need to set the fromX or FromY as it will be the current node's X and Y by default
-		}
+		
 	}
 
 	/**
@@ -401,7 +406,7 @@ public class Controller {
 			// Check event source for shape type
 			Object source = e.getSource();
 			//Get mouse coordinates
-			//TODO
+			//TODO 
 			
 			//Move the shape based on what kind of shape it is
 			//TODO 
@@ -422,14 +427,14 @@ public class Controller {
 			 * is ready to be finalized to where we are clicking now
 			 */
 			//Finalize the currentTransition depending on the shape
-			//TODO
+			//TODO Isaiah
 			
 			//Add the animation to shapeTransitions
-			//TODO
+			//TODO Isaiah
 			System.out.println("Added animation"); //For debugging
 			
 			//Finish flickering since the animation is set
-			//TODO
+			//TODO Isaiah 
 			
 			//Go back to select mode
 			selectMode();
