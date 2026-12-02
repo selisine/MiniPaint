@@ -273,7 +273,7 @@ public class Controller {
 			 * Animation duration is 1 second
 			 */
 
-			// TODO Isaiah - Create a one-second TranslateTransition for the selected shape when entering Animate mode.
+			// Create a one-second TranslateTransition for the selected shape when entering Animate mode.
 			
 			//No need to set the fromX or FromY as it will be the current node's X and Y by default
 		
@@ -286,19 +286,33 @@ public class Controller {
 	@FXML
 	void globalKeyEvents(KeyEvent e) {
 //		//ESCAPE: Deselect shape or draw mode by returning to selectMode
-//		if () {
-//			//TODO
-//		}
-		//Change text on a text
-		// else if (mode.equals("text")){
-		// 	//DELETE or BACK_SPACE: Remove last character of Text
-		// TODO Isaiah - When the selected node is Text, remove its last character on Backspace or Delete. Check for empty text first.
+		if (e.getCode() == KeyCode.ESCAPE) {
 
-		// 	//Any other key: Add character to Text
-		// TODO Isaiah - Append printable input to the selected Text with getText() and setText().
-		// }
-		//DELETE or BACK_SPACE: Delete shape
-		else if () {
+			selectMode();
+			return;
+
+		}
+		//Change text on a text
+		else if (selectedNode instanceof Text text){
+
+			// When the selected node is Text, remove its last character on Backspace or Delete. Check for empty text first.
+			if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) {
+        		String contents = text.getText();
+
+				if (!contents.isEmpty()){
+					text.setText(contents.substring(0, contents.length() - 1));
+				}
+			}
+
+			// Any other key: Add character to Text
+			else {
+				String typed = e.getText();
+
+			}
+			
+		}
+		// DELETE or BACK_SPACE: Delete shape
+		else {
 			pane.getChildren().remove(selectedNode);
 		}
 //		//SPACE: Reset and play animations
