@@ -292,6 +292,14 @@ public class Controller {
 			return;
 
 		}
+
+		//ENTER: Reset and play animations
+		if (e.getCode() == KeyCode.ENTER) {
+
+			shapeTransitions.playFromStart();;
+
+		}
+
 		//Change text on a text
 		else if (selectedNode instanceof Text text){
 
@@ -308,17 +316,26 @@ public class Controller {
 			else {
 				String typed = e.getText();
 
+				if (!typed.isEmpty()){
+
+					text.setText(text.getText() + typed);
+
+				}
+
 			}
 			
 		}
 		// DELETE or BACK_SPACE: Delete shape
 		else {
-			pane.getChildren().remove(selectedNode);
+
+			if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) {
+
+				pane.getChildren().remove(selectedNode);
+				
+			}
 		}
-//		//SPACE: Reset and play animations
-//		else if () {
-// TODO Isaiah - Wire up animation playback for Ellipse and Text. The feature description uses Enter, while this starter comment says Space.
-//		}
+
+
 
 	}
 
