@@ -248,23 +248,32 @@ public class Controller {
 		mode = "animate";
 		//Avoid null point and animating any menu borders
 		if (selectedNode != null && !menuBorders.contains(selectedNode)) {
+			
 			/*
 			 * Flicker the selectedNode
 			 * Flicker duration is 1 second and repeats indefinitely until turned off
 			 */
-			FadeTransition fadeTransition = new FadeTransition(Duration.millis(1000), selectedNode);
+			
+			FadeTransition anamationFader = new FadeTransition(Duration.seconds(1), selectedNode);
 
-			fadeTransition.setCycleCount(-1);
-			fadeTransition.play();
+			anamationFader.setFromValue(1); // Start fully visible
+			anamationFader.setToValue(0.2); // dim to .2
+			anamationFader.setAutoReverse(true);
+			anamationFader.setCycleCount(-1); // brighten on the next cycle
+			anamationFader.play();
+
+			currentTransition = new TranslateTransition(Duration.seconds(1), selectedNode);
 		
 		}
+		
+		
 			
 			/*
 			 * Initialize the currentTransition to the selectedNode
 			 * Animation duration is 1 second
 			 */
 
-			//TODO Isaiah 
+			// TODO Isaiah - Create a one-second TranslateTransition for the selected shape when entering Animate mode.
 			
 			//No need to set the fromX or FromY as it will be the current node's X and Y by default
 		
@@ -283,10 +292,10 @@ public class Controller {
 		//Change text on a text
 		// else if (mode.equals("text")){
 		// 	//DELETE or BACK_SPACE: Remove last character of Text
-		// 	//TODO
+		// TODO Isaiah - When the selected node is Text, remove its last character on Backspace or Delete. Check for empty text first.
 
 		// 	//Any other key: Add character to Text
-		// 	//TODO
+		// TODO Isaiah - Append printable input to the selected Text with getText() and setText().
 		// }
 		//DELETE or BACK_SPACE: Delete shape
 		else if () {
@@ -294,7 +303,7 @@ public class Controller {
 		}
 //		//SPACE: Reset and play animations
 //		else if () {
-//			//TODO
+// TODO Isaiah - Wire up animation playback for Ellipse and Text. The feature description uses Enter, while this starter comment says Space.
 //		}
 
 	}
@@ -328,9 +337,12 @@ public class Controller {
 
 			if (mode.equals("text")){
 
+				// Give new Text a starting string and place its baseline at mouseX and mouseY.
 				Text text = new Text();
 				text.setFill(selectedColor);
 				pane.getChildren().add(text);
+				text.setX(mouseX);
+				text.setY(mouseY);
 				newShape = text;
 
 			}
@@ -350,13 +362,13 @@ public class Controller {
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
 				//Don't select the shape if we are drawing a new one
 				if (!drawing) {
-					//TODO
+					// TODO Isaiah - In Select mode, call select() with the pressed shape from e2.getSource().
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
 			newShape.setOnMouseDragged(e2 -> {
-				//TODO
+				// TODO Isaiah - Call moveShape(e2) to move the existing shape during a drag.
 			});		
 			drawing = true;
 		}
@@ -385,7 +397,7 @@ public class Controller {
 			Shape lastShape = (Shape)pane.getChildren().get(pane.getChildren().size() - 1);
 
 			//Update the shape based on what kind of shape it is
-			//TODO
+			// TODO Isaiah - Add circle and text cases. Set ellipse radii from drag distance and update Text font size.
 			switch (mode){
 				case "line":
 					// lastShape = new Line(mouseX, mouseY, ) WIP
@@ -425,10 +437,10 @@ public class Controller {
 			// Check event source for shape type
 			Object source = e.getSource();
 			//Get mouse coordinates
-			//TODO 
+			// TODO Isaiah - Convert the mouse position to pane coordinates with pane.sceneToLocal().
 			
 			//Move the shape based on what kind of shape it is
-			//TODO 
+			// TODO Isaiah - Move the Ellipse by its center and Text by its x/y position. Only move shapes in Select mode.
 		}
 	}
 
@@ -446,14 +458,14 @@ public class Controller {
 			 * is ready to be finalized to where we are clicking now
 			 */
 			//Finalize the currentTransition depending on the shape
-			//TODO Isaiah
+			// TODO Isaiah - Use the clicked point minus the Ellipse center or Text position to set the translation distance.
 			
 			//Add the animation to shapeTransitions
-			//TODO Isaiah
+			// TODO Isaiah - Replace any existing translation for this shape so it has one animation.
 			System.out.println("Added animation"); //For debugging
 			
 			//Finish flickering since the animation is set
-			//TODO Isaiah 
+			// TODO Isaiah - Stop the fade and restore opacity when the destination is set or the user cancels.
 			
 			//Go back to select mode
 			selectMode();
