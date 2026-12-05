@@ -136,7 +136,8 @@ public class Controller {
 		Slider[] sliders = {redSlider, greenSlider, blueSlider};
 		for (Slider slider: sliders) {
 			//TODO
-			slider.addEventHandler(DragEvent.DRAG_DONE, );
+
+			slider.addEventHandler(DragEvent.DRAG_DONE,  ); // drag event shouod be passed as a second element?
 		}
 
 		//Initial slider colors
@@ -331,7 +332,7 @@ public class Controller {
 			if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) {
 
 				pane.getChildren().remove(selectedNode);
-				
+
 			}
 		}
 
@@ -392,14 +393,20 @@ public class Controller {
 			//Add Mouse Press to select the shape
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
 				//Don't select the shape if we are drawing a new one
-				if (!drawing) {
-					// TODO Isaiah - In Select mode, call select() with the pressed shape from e2.getSource().
+				if (!drawing && mode.equals("select")) {
+					
+					e2.getSource();
+					
+					// in Select mode, call select() with the pressed shape from e2.getSource().
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
 			newShape.setOnMouseDragged(e2 -> {
-				// TODO Isaiah - Call moveShape(e2) to move the existing shape during a drag.
+
+				//Call moveShape(e2) to move the existing shape during a drag.
+				moveShape(e2);
+				
 			});		
 			drawing = true;
 		}
