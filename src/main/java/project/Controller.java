@@ -393,14 +393,20 @@ public class Controller {
 			//Add Mouse Press to select the shape
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
 				//Don't select the shape if we are drawing a new one
-				if (!drawing) {
-					//TODO
+				if (!drawing && mode.equals("select")) {
+					
+					e2.getSource();
+					
+					// in Select mode, call select() with the pressed shape from e2.getSource().
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
 			newShape.setOnMouseDragged(e2 -> {
-				//TODO
+
+				//Call moveShape(e2) to move the existing shape during a drag.
+				moveShape(e2);
+				
 			});		
 			drawing = true;
 		}
@@ -469,10 +475,10 @@ public class Controller {
 			// Check event source for shape type
 			Object source = e.getSource();
 			//Get mouse coordinates
-			//TODO
+			// TODO Isaiah - Convert the mouse position to pane coordinates with pane.sceneToLocal().
 			
 			//Move the shape based on what kind of shape it is
-			//TODO 
+			// TODO Isaiah - Move the Ellipse by its center and Text by its x/y position. Only move shapes in Select mode.
 		}
 	}
 
