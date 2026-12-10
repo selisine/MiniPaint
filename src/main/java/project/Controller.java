@@ -16,6 +16,7 @@ import javafx.scene.image.Image;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseDragEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -158,8 +159,11 @@ public class Controller {
 		shapeTransitions = new ParallelTransition();
 
 		//Add all MousePress pane events (SceneBuilder can only assign one)
-		pane.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+		pane.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
 			createShape(e);
+		});
+		pane.addEventHandler(MouseEvent.MOUSE_DRAGGED, e -> {
+			resizeShape(e);
 		});
 		pane.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
 			animateShape(e);
@@ -347,11 +351,15 @@ public class Controller {
 			return;
 		}
 
+		// pane.addEventHandler(MouseEvent.MOUSE_RELEASED, e2 -> {
+
+		
 		//select and animate mode do not allow drawing a shape
 		if (!(mode.equals("select") || mode.equals("animate"))) {
 			//Get mouse coordinates
 			double mouseX = e.getX();
 			double mouseY = e.getY();
+			
 			//Set up the new Shape
 			Shape newShape = null;
 
@@ -359,7 +367,7 @@ public class Controller {
 			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
 
-				Ellipse ellipse = new Ellipse(mouseX, mouseY, 0, 0);
+				Ellipse ellipse = new Ellipse(mouseX, mouseY, mouseX, mouseY);
 				ellipse.setFill(selectedColor);
 				pane.getChildren().add(ellipse);
     			newShape = ellipse;
@@ -380,28 +388,29 @@ public class Controller {
 				newShape = new Line(mouseX, mouseY, mouseX, mouseY);
 			}
 			if (mode.equals("rectangle")){
-				newShape = new Rectangle(mouseX, mouseY, 0, 0);
+				newShape = new Rectangle(mouseX, mouseY, mouseX, mouseY);
 				newShape.setFill(selectedColor);
 				pane.getChildren().add(newShape);
 			}
 			
+			
 			//Add Mouse Press to select the shape
-			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
+			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e3 -> {
 				//Don't select the shape if we are drawing a new one
 				if (!drawing && mode.equals("select")) {
 					// in Select mode, call select() with the pressed shape from e2.getSource().
-					select((Node) e2.getSource());
+					select((Node) e3.getSource());
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
-			newShape.setOnMouseDragged(e2 -> {
+			newShape.setOnMouseDragged(e3 -> {
 				//Call moveShape(e2) to move the existing shape during a drag.
-				moveShape(e2);
+				moveShape(e3);
 			});		
 			drawing = true;
-		}
-
+			}
+		// });
 	}
 
 	@FXML
@@ -446,7 +455,7 @@ public class Controller {
 	 */
 	void doneDrawing(MouseEvent e) {
 		//If it is select or animate mode, we want to allow selecting shapes
-		if (!(mode.equals("select") || mode.equals("animate"))) {
+		if (mode.equals("select") || mode.equals("animate")) {
 			drawing = false;
 			//Back to select mode
 			selectMode();
