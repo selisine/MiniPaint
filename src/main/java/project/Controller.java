@@ -134,16 +134,17 @@ public class Controller {
 
 		//Put the same colorChange event on all sliders
 		Slider[] sliders = {redSlider, greenSlider, blueSlider};
+		
 		for (Slider slider: sliders) {
-			//TODO
-
-			slider.addEventHandler(DragEvent.DRAG_DONE,  ); // drag event shouod be passed as a second element?
+			slider.valueProperty().addListener((observeable, oldValue, newValue) -> colorChange());
 		}
-
+		
 		//Initial slider colors
 		redSlider.adjustValue(123);
 		greenSlider.adjustValue(198);
 		blueSlider.adjustValue(248);
+		//Ensure color exists if sliders aren't touched initially
+		colorChange();
 
 		//Initialize image cursors for draw cursor
 		/*
@@ -172,17 +173,16 @@ public class Controller {
 	 * to match. 
 	 */
 	void colorChange() {
-		Color c = new Color(
-			redSlider.getValue(), 
-			greenSlider.getValue(), 
-			blueSlider.getValue(), 
-			100
+		selectedColor = Color.rgb(
+			(int) redSlider.getValue(),
+			(int) greenSlider.getValue(),
+			(int) blueSlider.getValue()
 		);
-
-		menuCircle.setFill(c);
-		menuRectangle.setFill(c);
-		menuLine.setFill(c);
-		menuText.setFill(c);
+		
+		menuCircle.setFill(selectedColor);
+		menuRectangle.setFill(selectedColor);
+		menuLine.setStroke(selectedColor);
+		menuText.setFill(selectedColor);
 	}
 	
 	/**
@@ -335,9 +335,6 @@ public class Controller {
 
 			}
 		}
-
-
-
 	}
 
 	
@@ -355,10 +352,11 @@ public class Controller {
 			//Get mouse coordinates
 			double mouseX = e.getX();
 			double mouseY = e.getY();
-			
 			//Set up the new Shape
 			Shape newShape = null;
 
+			//Make the correct kind of shape based on the mode
+			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
 
 				Ellipse ellipse = new Ellipse(mouseX, mouseY, 0, 0);
@@ -378,35 +376,28 @@ public class Controller {
 				newShape = text;
 
 			}
-			
-			
-
-			//Make the correct kind of shape based on the mode
-			//TODO
 			if (mode.equals("line")){
 				newShape = new Line(mouseX, mouseY, mouseX, mouseY);
 			}
-			else if (mode.equals("rectangle")){
+			if (mode.equals("rectangle")){
 				newShape = new Rectangle(mouseX, mouseY, 0, 0);
+				newShape.setFill(selectedColor);
+				pane.getChildren().add(newShape);
 			}
 			
 			//Add Mouse Press to select the shape
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
 				//Don't select the shape if we are drawing a new one
 				if (!drawing && mode.equals("select")) {
-					
-					e2.getSource();
-					
 					// in Select mode, call select() with the pressed shape from e2.getSource().
+					select((Node) e2.getSource());
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
 			newShape.setOnMouseDragged(e2 -> {
-
 				//Call moveShape(e2) to move the existing shape during a drag.
 				moveShape(e2);
-				
 			});		
 			drawing = true;
 		}
@@ -438,10 +429,10 @@ public class Controller {
 			// TODO Isaiah - Add circle and text cases. Set ellipse radii from drag distance and update Text font size.
 			switch (mode){
 				case "line":
-					// lastShape = new Line(mouseX, mouseY, ) WIP
+					lastShape = new Line(mouseX, mouseY, mouseX, mouseY);
 				break;
 				case "rectangle":
-					// lastShape = new Rectangle(mouseX, mouseY, ) WIP
+					lastShape = new Rectangle(mouseX, mouseY); 
 				break;
 			}
 		}
