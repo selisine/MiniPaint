@@ -115,7 +115,7 @@ public class Controller {
 	//Store all shape animations
 	ParallelTransition shapeTransitions;
 	//Keep track of the transition currently being made
-	TranslateTransition currentTransition;
+	TranslateTransition currentTransition = new TranslateTransition(Duration.seconds(1));
 	//Flicker the selectedNode to indicate that is the one being animated
 	FadeTransition animationFader;
 
@@ -237,6 +237,13 @@ public class Controller {
 	 */
 	@FXML
 	void selectMode() {
+
+		if (animationFader != null) {
+    		animationFader.stop();
+    		animationFader.getNode().setOpacity(1.0);
+    		animationFader = null;
+		}
+
 		mode = "select";
 		pane.setCursor(null); //Cursor back to normal
 		select(selectMenuBorder);
@@ -256,16 +263,17 @@ public class Controller {
 			 * Flicker the selectedNode
 			 * Flicker duration is 1 second and repeats indefinitely until turned off
 			 */
-			
-			FadeTransition anamationFader = new FadeTransition(Duration.seconds(1), selectedNode);
 
-			anamationFader.setFromValue(1); // Start fully visible
-			anamationFader.setToValue(0.2); // dim to .2
-			anamationFader.setAutoReverse(true);
-			anamationFader.setCycleCount(-1); // brighten on the next cycle
-			anamationFader.play();
+			animationFader = new FadeTransition(Duration.seconds(1), selectedNode);
 
-			currentTransition = new TranslateTransition(Duration.seconds(1), selectedNode);
+			animationFader.setFromValue(1); // Start fully visible
+			animationFader.setToValue(0.2); // dim to .2
+			animationFader.setAutoReverse(true);
+			animationFader.setCycleCount(-1); // brighten on the next cycle
+			animationFader.play();
+
+			currentTransition.stop();
+			currentTransition.setNode(selectedNode);
 		
 		}
 		
@@ -298,8 +306,10 @@ public class Controller {
 
 		//ENTER: Reset and play animations
 		if (e.getCode() == KeyCode.ENTER) {
-
-			shapeTransitions.playFromStart();;
+			
+			if (currentTransition.getNode() != null) {
+        		currentTransition.playFromStart();
+    		}
 
 		}
 
@@ -395,7 +405,7 @@ public class Controller {
 			if (newShape instanceof Line || !filledChk.isSelected()) {
 
     			newShape.setStroke(selectedColor);
-				
+
 			}
 
 			
@@ -514,20 +524,53 @@ public class Controller {
 	@FXML
 	void animateShape(MouseEvent e) {
 		//Avoid animating menu borders
+
+		/*
+		 * If animate mode is set, we know the currentTransition
+		 * is ready to be finalized to where we are clicking now
+		 */
+
 		if (mode.equals("animate") && !menuBorders.contains(selectedNode)) {
-			/*
-			 * If animate mode is set, we know the currentTransition
-			 * is ready to be finalized to where we are clicking now
-			 */
+
+			if (selectedNode == null || currentTransition == null) {
+            	return;
+        	}
+
 			//Finalize the currentTransition depending on the shape
-			// TODO Isaiah - Use the clicked point minus the Ellipse center or Text position to set the translation distance.
+
+			double clickX = e.getX();
+        	double clickY = e.getY();
+
+			Node shape = selectedNode;
+
 			
+
+			// TODO Isaiah - Use the clicked point minus the Ellipse center or Text position to set the translation distance.
+			if (shape.getClass() == Ellipse.class) {
+
+            	Ellipse ellipse = (Ellipse) shape;
+
+            	currentTransition.setToX(clickX - ellipse.getCenterX());
+            	currentTransition.setToY(clickY - ellipse.getCenterY());
+
+        	} else if (shape.getClass() == Text.class) {
+
+            	Text text = (Text) shape;
+            	currentTransition.setToX(clickX - text.getX());
+            	currentTransition.setToY(clickY - text.getY());
+
+        	} else {
+
+            return;
+
+        	}
+
+				
 			//Add the animation to shapeTransitions
 			// TODO Isaiah - Replace any existing translation for this shape so it has one animation.
 			System.out.println("Added animation"); //For debugging
 			
 			//Finish flickering since the animation is set
-			// TODO Isaiah - Stop the fade and restore opacity when the destination is set or the user cancels.
 			
 			//Go back to select mode
 			selectMode();
