@@ -2,6 +2,7 @@ package project;
 
 import java.util.List;
 
+import javafx.geometry.Point2D;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
@@ -114,7 +115,7 @@ public class Controller {
 	//Store all shape animations
 	ParallelTransition shapeTransitions;
 	//Keep track of the transition currently being made
-	TranslateTransition currentTransition;
+	TranslateTransition currentTransition = new TranslateTransition(Duration.seconds(1));
 	//Flicker the selectedNode to indicate that is the one being animated
 	FadeTransition animationFader;
 
@@ -236,6 +237,13 @@ public class Controller {
 	 */
 	@FXML
 	void selectMode() {
+
+		if (animationFader != null) {
+    		animationFader.stop();
+    		animationFader.getNode().setOpacity(1.0);
+    		animationFader = null;
+		}
+
 		mode = "select";
 		pane.setCursor(null); //Cursor back to normal
 		select(selectMenuBorder);
@@ -255,16 +263,17 @@ public class Controller {
 			 * Flicker the selectedNode
 			 * Flicker duration is 1 second and repeats indefinitely until turned off
 			 */
-			
-			FadeTransition anamationFader = new FadeTransition(Duration.seconds(1), selectedNode);
 
-			anamationFader.setFromValue(1); // Start fully visible
-			anamationFader.setToValue(0.2); // dim to .2
-			anamationFader.setAutoReverse(true);
-			anamationFader.setCycleCount(-1); // brighten on the next cycle
-			anamationFader.play();
+			animationFader = new FadeTransition(Duration.seconds(1), selectedNode);
 
-			currentTransition = new TranslateTransition(Duration.seconds(1), selectedNode);
+			animationFader.setFromValue(1); // Start fully visible
+			animationFader.setToValue(0.2); // dim to .2
+			animationFader.setAutoReverse(true);
+			animationFader.setCycleCount(-1); // brighten on the next cycle
+			animationFader.play();
+
+			currentTransition.stop();
+			currentTransition.setNode(selectedNode);
 		
 		}
 		
@@ -297,8 +306,10 @@ public class Controller {
 
 		//ENTER: Reset and play animations
 		if (e.getCode() == KeyCode.ENTER) {
-
-			shapeTransitions.playFromStart();;
+			
+			if (currentTransition.getNode() != null) {
+        		currentTransition.playFromStart();
+    		}
 
 		}
 
@@ -359,15 +370,24 @@ public class Controller {
 			//Make the correct kind of shape based on the mode
 			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
+<<<<<<< HEAD
 				Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
 				ellipse.setFill(selectedColor);
 				pane.getChildren().add(ellipse);
     			newShape = ellipse;
+=======
+
+					Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
+					ellipse.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
+					pane.getChildren().add(ellipse);
+    				newShape = ellipse;
+
+>>>>>>> ee57914db62c86507e2fdb106f8eeb37162c5fbf
 			}
 			if (mode.equals("text")){
 				// Give new Text a starting string and place its baseline at mouseX and mouseY.
 				Text text = new Text("Text");
-				text.setFill(selectedColor);
+				text.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
 				pane.getChildren().add(text);
 				text.setX(mouseX);
 				text.setY(mouseY);
@@ -380,11 +400,25 @@ public class Controller {
 				newShape = line;
 			}
 			if (mode.equals("rectangle")){
+<<<<<<< HEAD
 				Rectangle rectangle = new Rectangle(mouseX, mouseY, mouseX, mouseY);
 				rectangle.setFill(selectedColor);
 				pane.getChildren().add(rectangle);
 				newShape = rectangle;
 			}
+=======
+				newShape = new Rectangle(mouseX, mouseY, mouseX, mouseY);
+				newShape.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
+				pane.getChildren().add(newShape);
+			}
+
+			if (newShape instanceof Line || !filledChk.isSelected()) {
+
+    			newShape.setStroke(selectedColor);
+
+			}
+
+>>>>>>> ee57914db62c86507e2fdb106f8eeb37162c5fbf
 			
 			//Add Mouse Press to select the shape
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
@@ -476,10 +510,12 @@ public class Controller {
 	 */
 	void moveShape(MouseEvent e) {
 		//Don't move shapes when we are drawing a new one 
-		if (!drawing) {
+		if (!drawing && mode.equals("select")) {
 			// Check event source for shape type
 			Object source = e.getSource();
+
 			//Get mouse coordinates
+<<<<<<< HEAD
 			double mouseX = e.getX();
 			double mouseY = e.getY();
 			
@@ -503,6 +539,20 @@ public class Controller {
 			if (source instanceof Text){
 				
 			}
+=======
+
+			Point2D mouse = pane.sceneToLocal(e.getSceneX(), e.getSceneY());
+			
+			//Move the shape based on what kind of shape it is
+			if (source instanceof Ellipse ellipse) {
+    			ellipse.setCenterX(mouse.getX());
+    			ellipse.setCenterY(mouse.getY());
+			} else if (source instanceof Text text) {
+    			text.setX(mouse.getX());
+    			text.setY(mouse.getY());
+			}
+
+>>>>>>> ee57914db62c86507e2fdb106f8eeb37162c5fbf
 		}
 	}
 
@@ -514,20 +564,53 @@ public class Controller {
 	@FXML
 	void animateShape(MouseEvent e) {
 		//Avoid animating menu borders
+
+		/*
+		 * If animate mode is set, we know the currentTransition
+		 * is ready to be finalized to where we are clicking now
+		 */
+
 		if (mode.equals("animate") && !menuBorders.contains(selectedNode)) {
-			/*
-			 * If animate mode is set, we know the currentTransition
-			 * is ready to be finalized to where we are clicking now
-			 */
+
+			if (selectedNode == null || currentTransition == null) {
+            	return;
+        	}
+
 			//Finalize the currentTransition depending on the shape
-			// TODO Isaiah - Use the clicked point minus the Ellipse center or Text position to set the translation distance.
+
+			double clickX = e.getX();
+        	double clickY = e.getY();
+
+			Node shape = selectedNode;
+
 			
+
+			// TODO Isaiah - Use the clicked point minus the Ellipse center or Text position to set the translation distance.
+			if (shape.getClass() == Ellipse.class) {
+
+            	Ellipse ellipse = (Ellipse) shape;
+
+            	currentTransition.setToX(clickX - ellipse.getCenterX());
+            	currentTransition.setToY(clickY - ellipse.getCenterY());
+
+        	} else if (shape.getClass() == Text.class) {
+
+            	Text text = (Text) shape;
+            	currentTransition.setToX(clickX - text.getX());
+            	currentTransition.setToY(clickY - text.getY());
+
+        	} else {
+
+            return;
+
+        	}
+
+				
 			//Add the animation to shapeTransitions
 			// TODO Isaiah - Replace any existing translation for this shape so it has one animation.
 			System.out.println("Added animation"); //For debugging
 			
 			//Finish flickering since the animation is set
-			// TODO Isaiah - Stop the fade and restore opacity when the destination is set or the user cancels.
 			
 			//Go back to select mode
 			selectMode();
