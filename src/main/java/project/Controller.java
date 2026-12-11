@@ -347,31 +347,24 @@ public class Controller {
 		if (selectedNode == null) {
 			return;
 		}
-
-		// pane.addEventHandler(MouseEvent.MOUSE_RELEASED, e2 -> {
-
 		
 		//select and animate mode do not allow drawing a shape
 		if (!(mode.equals("select") || mode.equals("animate"))) {
 			//Get mouse coordinates
 			double mouseX = e.getX();
 			double mouseY = e.getY();
-			
 			//Set up the new Shape
 			Shape newShape = null;
 
 			//Make the correct kind of shape based on the mode
 			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
-
 				Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
 				ellipse.setFill(selectedColor);
 				pane.getChildren().add(ellipse);
     			newShape = ellipse;
 			}
-
 			if (mode.equals("text")){
-
 				// Give new Text a starting string and place its baseline at mouseX and mouseY.
 				Text text = new Text("Text");
 				text.setFill(selectedColor);
@@ -379,35 +372,36 @@ public class Controller {
 				text.setX(mouseX);
 				text.setY(mouseY);
 				newShape = text;
-
 			}
 			if (mode.equals("line")){
-				newShape = new Line(mouseX, mouseY, mouseX, mouseY);
+				Line line = new Line(mouseX, mouseY, mouseX, mouseY);
+				line.setStroke(selectedColor);
+				pane.getChildren().add(line);
+				newShape = line;
 			}
 			if (mode.equals("rectangle")){
-				newShape = new Rectangle(mouseX, mouseY, mouseX, mouseY);
-				newShape.setFill(selectedColor);
-				pane.getChildren().add(newShape);
+				Rectangle rectangle = new Rectangle(mouseX, mouseY, mouseX, mouseY);
+				rectangle.setFill(selectedColor);
+				pane.getChildren().add(rectangle);
+				newShape = rectangle;
 			}
 			
-			
 			//Add Mouse Press to select the shape
-			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e3 -> {
+			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e2 -> {
 				//Don't select the shape if we are drawing a new one
 				if (!drawing && mode.equals("select")) {
 					// in Select mode, call select() with the pressed shape from e2.getSource().
-					select((Node) e3.getSource());
+					select((Node) e2.getSource());
 				}
 			});
 			
 			//Add Mouse Drag to move the shape
-			newShape.setOnMouseDragged(e3 -> {
+			newShape.setOnMouseDragged(e2 -> {
 				//Call moveShape(e2) to move the existing shape during a drag.
-				moveShape(e3);
+				moveShape(e2);
 			});		
 			drawing = true;
-			}
-		// });
+		}
 	}
 
 	@FXML
@@ -429,16 +423,19 @@ public class Controller {
 		if (drawing) {
 
 			//The last added shape is the one to change
-			Shape lastShape = (Shape)pane.getChildren().get(pane.getChildren().size() - 1);
+			Shape lastShape = (Shape) pane.getChildren().get(pane.getChildren().size() - 1);
 
 			//Update the shape based on what kind of shape it is
-			// TODO Isaiah - Add circle and text cases. Set ellipse radii from drag distance and update Text font size.
 			switch (mode){
 				case "line":
-					lastShape = new Line(mouseX, mouseY, mouseX, mouseY);
+					Line line = (Line) lastShape;
+					line.setEndX(mouseX);
+					line.setEndY(mouseY);
 				break;
 				case "rectangle":
-					lastShape = new Rectangle(mouseX, mouseY); 
+					Rectangle rectangle = (Rectangle) lastShape;
+					rectangle.setWidth(Math.abs(mouseX - rectangle.getX()));
+					rectangle.setHeight(Math.abs(mouseY - rectangle.getY()));
 				break;
 				case "circle":
 					Ellipse ellipse = (Ellipse) lastShape;
@@ -483,10 +480,29 @@ public class Controller {
 			// Check event source for shape type
 			Object source = e.getSource();
 			//Get mouse coordinates
+			double mouseX = e.getX();
+			double mouseY = e.getY();
+			
 			// TODO Isaiah - Convert the mouse position to pane coordinates with pane.sceneToLocal().
 			
 			//Move the shape based on what kind of shape it is
+			if (source instanceof Line) {
+					Line line = (Line) source;
+					line.setStartX(mouseX);
+					line.setStartY(mouseY);
+			}
+			if (source instanceof Rectangle) {
+					Rectangle rectangle = (Rectangle) source;
+					rectangle.setX(mouseX);
+					rectangle.setY(mouseY);
+			}
 			// TODO Isaiah - Move the Ellipse by its center and Text by its x/y position. Only move shapes in Select mode.
+			if (source instanceof Ellipse) {
+
+			}
+			if (source instanceof Text){
+				
+			}
 		}
 	}
 
