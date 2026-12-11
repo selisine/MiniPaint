@@ -2,6 +2,7 @@ package project;
 
 import java.util.List;
 
+import javafx.geometry.Point2D;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
@@ -364,17 +365,18 @@ public class Controller {
 			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
 
-				Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
-				ellipse.setFill(selectedColor);
-				pane.getChildren().add(ellipse);
-    			newShape = ellipse;
+					Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
+					ellipse.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
+					pane.getChildren().add(ellipse);
+    				newShape = ellipse;
+
 			}
 
 			if (mode.equals("text")){
 
 				// Give new Text a starting string and place its baseline at mouseX and mouseY.
 				Text text = new Text("Text");
-				text.setFill(selectedColor);
+				text.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
 				pane.getChildren().add(text);
 				text.setX(mouseX);
 				text.setY(mouseY);
@@ -386,10 +388,16 @@ public class Controller {
 			}
 			if (mode.equals("rectangle")){
 				newShape = new Rectangle(mouseX, mouseY, mouseX, mouseY);
-				newShape.setFill(selectedColor);
+				newShape.setFill(filledChk.isSelected() ? selectedColor : Color.TRANSPARENT);
 				pane.getChildren().add(newShape);
 			}
-			
+
+			if (newShape instanceof Line || !filledChk.isSelected()) {
+
+    			newShape.setStroke(selectedColor);
+				
+			}
+
 			
 			//Add Mouse Press to select the shape
 			newShape.addEventHandler(MouseEvent.MOUSE_PRESSED, e3 -> {
@@ -432,7 +440,6 @@ public class Controller {
 			Shape lastShape = (Shape)pane.getChildren().get(pane.getChildren().size() - 1);
 
 			//Update the shape based on what kind of shape it is
-			// TODO Isaiah - Add circle and text cases. Set ellipse radii from drag distance and update Text font size.
 			switch (mode){
 				case "line":
 					lastShape = new Line(mouseX, mouseY, mouseX, mouseY);
@@ -479,14 +486,23 @@ public class Controller {
 	 */
 	void moveShape(MouseEvent e) {
 		//Don't move shapes when we are drawing a new one 
-		if (!drawing) {
+		if (!drawing && mode.equals("select")) {
 			// Check event source for shape type
 			Object source = e.getSource();
+
 			//Get mouse coordinates
-			// TODO Isaiah - Convert the mouse position to pane coordinates with pane.sceneToLocal().
+
+			Point2D mouse = pane.sceneToLocal(e.getSceneX(), e.getSceneY());
 			
 			//Move the shape based on what kind of shape it is
-			// TODO Isaiah - Move the Ellipse by its center and Text by its x/y position. Only move shapes in Select mode.
+			if (source instanceof Ellipse ellipse) {
+    			ellipse.setCenterX(mouse.getX());
+    			ellipse.setCenterY(mouse.getY());
+			} else if (source instanceof Text text) {
+    			text.setX(mouse.getX());
+    			text.setY(mouse.getY());
+			}
+
 		}
 	}
 
