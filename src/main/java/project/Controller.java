@@ -25,6 +25,7 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 
@@ -153,18 +154,14 @@ public class Controller {
 		 * right where the mouse will actually click (called a cursor hot spot)
 		 */
 		Image drawImg = new Image(getClass().getResourceAsStream("draw-cursor.png"), 70, 70, true, true);
-		drawCursor = new ImageCursor(drawImg, 70, 70);
+		drawCursor = new ImageCursor(drawImg, 6, 7);
 
 		//Holds all other shape transitions
 		shapeTransitions = new ParallelTransition();
 
 		//Add all MousePress pane events (SceneBuilder can only assign one)
-		pane.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
-			createShape(e);
-		});
-		pane.addEventHandler(MouseEvent.MOUSE_DRAGGED, e -> {
-			resizeShape(e);
-		});
+		pane.addEventHandler(MouseEvent.MOUSE_PRESSED, this::createShape);
+		
 		pane.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
 			animateShape(e);
 		});
@@ -367,7 +364,7 @@ public class Controller {
 			//TODO Could .setFill and pane.getChildren().add be moved outside the if statements since it's doing the same thing everytime?
 			if (mode.equals("circle")){
 
-				Ellipse ellipse = new Ellipse(mouseX, mouseY, mouseX, mouseY);
+				Ellipse ellipse = new Ellipse(mouseX, mouseY, 3, 3);
 				ellipse.setFill(selectedColor);
 				pane.getChildren().add(ellipse);
     			newShape = ellipse;
@@ -376,7 +373,7 @@ public class Controller {
 			if (mode.equals("text")){
 
 				// Give new Text a starting string and place its baseline at mouseX and mouseY.
-				Text text = new Text();
+				Text text = new Text("Text");
 				text.setFill(selectedColor);
 				pane.getChildren().add(text);
 				text.setX(mouseX);
@@ -443,8 +440,19 @@ public class Controller {
 				case "rectangle":
 					lastShape = new Rectangle(mouseX, mouseY); 
 				break;
-			}
-		}
+				case "circle":
+					Ellipse ellipse = (Ellipse) lastShape;
+   					ellipse.setRadiusX(Math.max(0.5, Math.abs(mouseX - ellipse.getCenterX())));
+    				ellipse.setRadiusY(Math.max(0.5, Math.abs(mouseY - ellipse.getCenterY())));
+				break;
+					
+				case "text":
+					Text text = (Text) lastShape;
+					double dragDistance = Math.hypot(mouseX - text.getX(), mouseY - text.getY());
+					text.setFont(Font.font(text.getFont().getFamily(), Math.max(12, dragDistance)));
+				break;
+					}
+				}
 	}
 
 	@FXML
